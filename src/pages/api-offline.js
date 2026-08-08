@@ -100,33 +100,28 @@ const ApiOfflinePage = () => {
                   isFetching={false}
                   imageUrl="/assets/illustrations/undraw_server_status_re_n8ln.svg"
                   title={
-                    <Typography variant="h4" component="h1" gutterBottom>
+                    <>
                       <SvgIcon sx={{ verticalAlign: "middle", mr: 1, color: "error.main" }}>
                         <ErrorOutlineOutlined />
                       </SvgIcon>
                       CIPP API Unreachable
-                    </Typography>
+                    </>
                   }
                   text={
-                    <Box sx={{ mt: 2 }}>
-                      <Typography variant="body1">
-                        The CIPP API appears to be offline or out of date.
-                        {apiVersion && (
-                          <Typography
-                            component="span"
-                            sx={{ fontWeight: "medium", display: "block", mt: 1 }}
-                          >
-                            Frontend Version: {apiVersion}
-                          </Typography>
-                        )}
-                      </Typography>
-
-                      <Typography variant="body1" sx={{ mt: 2 }}>
-                        If you are self-hosting CIPP, please ensure your Function App is running and
-                        up to date. If you are using the hosted version, please check your
-                        subscription in GitHub.
-                      </Typography>
-                    </Box>
+                    <>
+                      The CIPP API appears to be offline or out of date.
+                      {apiVersion && (
+                        <>
+                          <br />
+                          <strong>Frontend Version: {apiVersion}</strong>
+                        </>
+                      )}
+                      <br />
+                      <br />
+                      If you are self-hosting CIPP, please ensure your Function App is running and up
+                      to date. If you are using the hosted version, please check your subscription in
+                      GitHub.
+                    </>
                   }
                   linkText={testingConnection ? "Testing Connection..." : "Test API Connection"}
                   onButtonClick={handleTestConnection}

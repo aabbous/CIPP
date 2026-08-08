@@ -10,6 +10,7 @@ import { useState, useEffect } from "react";
 // an authenticated session must be detected from either populated shape.
 const hasAuthenticatedSession = (data) =>
   Boolean(data?.clientPrincipal) || (Array.isArray(data) && data.length > 0);
+const isEndpointUnavailable = (statusCode) => [404, 502, 503].includes(statusCode);
 
 export const PrivateRoute = ({ children, routeType }) => {
   const [unauthLatched, setUnauthLatched] = useState(false);
@@ -43,6 +44,14 @@ export const PrivateRoute = ({ children, routeType }) => {
     waiting: session.isSuccess && hasAuthenticatedSession(session.data),
   });
 
+  const sessionStatusCode = session?.error?.response?.status;
+  const apiStatusCode = apiRoles?.error?.response?.status;
+
+  // Show the API offline page when auth/API endpoints are unavailable.
+  if (isEndpointUnavailable(sessionStatusCode) || isEndpointUnavailable(apiStatusCode)) {
+    return <ApiOfflinePage />;
+  }
+
   // If latched as unauthenticated, always show unauthenticated page
   if (unauthLatched) {
     return <UnauthenticatedPage />;
@@ -54,20 +63,9 @@ export const PrivateRoute = ({ children, routeType }) => {
     session.isLoading ||
     apiRoles.isLoading ||
     (hasAuthenticatedSession(session.data) && apiRoles.isPending) ||
-    (apiRoles.isFetching && !apiRoles.data?.clientPrincipal)
+    (apiRoles.isFetching && !apiRoles.data?.clientPrincipal && !apiRoles.isError)
   ) {
     return <LoadingPage />;
-  }
-
-  // Check if the API is offline (404 error from /api/me endpoint)
-  // Or other network errors that would indicate API is unavailable
-  if (
-    apiRoles?.error?.response?.status === 404 || // API endpoint not found
-    apiRoles?.error?.response?.status === 502 || // Bad Gateway
-    apiRoles?.error?.response?.status === 503 || // Service Unavailable
-    (apiRoles?.isSuccess && !apiRoles?.data) // No client principal data, indicating API might be offline
-  ) {
-    return <ApiOfflinePage />;
   }
 
   let roles = null;
